@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard - Task Manager</title>
+    <title>Notes - Notes App</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -14,13 +14,13 @@
 
 <div class="container">
 
-    <h1>Task Manager</h1>
+    <h1>My Notes 📝</h1>
 
-    <h2>Welcome, {{ current_user.username }}! 👋</h2>
+    <h2>Welcome, {{ current_user.username }}!</h2>
 
     <p>
-        <a href="{{ url_for('add_task') }}">
-            <button type="button">+ Add New Task</button>
+        <a href="{{ url_for('add_note') }}">
+            <button type="button">+ Create New Note</button>
         </a>
     </p>
 
@@ -32,33 +32,35 @@
         {% endif %}
     {% endwith %}
 
-    <h2>Your Tasks</h2>
+    <h2>Your Notes</h2>
 
-    {% if tasks %}
+    {% if notes %}
 
-        {% for task in tasks %}
+        {% for note in notes %}
 
             <div class="task-card">
 
-                <h3>{{ task.title }}</h3>
+                <h3>{{ note.title }}</h3>
 
-                <p>{{ task.description }}</p>
+                <p>{{ note.content }}</p>
 
-                <p>
-                    <strong>Status:</strong>
-                    {{ task.status }}
-                </p>
+                <small>
+                    Created:
+                    {{ note.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </small>
 
-                <a href="{{ url_for('edit_task', task_id=task.id) }}">
+                <br>
+
+                <a href="{{ url_for('edit_note', note_id=note.id) }}">
                     <button type="button">Edit</button>
                 </a>
 
                 <form method="POST"
-                      action="{{ url_for('delete_task', task_id=task.id) }}"
+                      action="{{ url_for('delete_note', note_id=note.id) }}"
                       style="display:inline;">
 
                     <button type="submit"
-                            onclick="return confirm('Delete this task?')">
+                            onclick="return confirm('Delete this note?')">
                         Delete
                     </button>
 
@@ -70,7 +72,7 @@
 
     {% else %}
 
-        <p>No tasks yet. Click "Add New Task" to create your first task.</p>
+        <p>No notes yet. Create your first note!</p>
 
     {% endif %}
 

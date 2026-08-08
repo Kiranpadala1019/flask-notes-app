@@ -2,7 +2,7 @@ from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from .models import db, User, Task
+from .models import db, User, Note
 
 
 def register_routes(app):
@@ -22,12 +22,10 @@ def register_routes(app):
                 flash("Username or email already exists.")
                 return redirect(url_for("register"))
 
-            hashed_password = generate_password_hash(password)
-
             user = User(
                 username=username,
                 email=email,
-                password=hashed_password
+                password=generate_password_hash(password)
             )
 
             db.session.add(user)
@@ -66,70 +64,67 @@ def register_routes(app):
     @app.route("/dashboard")
     @login_required
     def dashboard():
-        tasks = Task.query.filter_by(user_id=current_user.id).order_by(
-            Task.created_at.desc()
-        ).all()
+        notes = Note.query.filter_by(
+            user_id=current_user.id
+        ).order_by(Note.created_at.desc()).all()
 
-        return render_template("dashboard.html", tasks=tasks)
+        return render_template("dashboard.html", notes=notes)
 
 
-    @app.route("/task/add", methods=["GET", "POST"])
+    @app.route("/note/add", methods=["GET", "POST"])
     @login_required
-    def add_task():
+    def add_note():
         if request.method == "POST":
             title = request.form["title"]
-            description = request.form["description"]
-            status = request.form["status"]
+            content = request.form["content"]
 
-            task = Task(
+            note = Note(
                 title=title,
-                description=description,
-                status=status,
+                content=content,
                 user_id=current_user.id
             )
 
-            db.session.add(task)
+            db.session.add(note)
             db.session.commit()
 
-            flash("Task added successfully.")
+            flash("Note added successfully.")
             return redirect(url_for("dashboard"))
 
-        return render_template("add_task.html")
+        return render_template("add_note.html")
 
 
-    @app.route("/task/edit/<int:task_id>", methods=["GET", "POST"])
+    @app.route("/note/edit/<int:note_id>", methods=["GET", "POST"])
     @login_required
-    def edit_task(task_id):
-        task = Task.query.get_or_404(task_id)
+    def edit_note(note_id):
+        note = Note.query.get_or_404(note_id)
 
-        if task.user_id != current_user.id:
-            flash("You are not allowed to edit this task.")
+        if note.user_id != current_user.id:
+            flash("You are not allowed to edit this note.")
             return redirect(url_for("dashboard"))
 
         if request.method == "POST":
-            task.title = request.form["title"]
-            task.description = request.form["description"]
-            task.status = request.form["status"]
+            note.title = request.form["title"]
+            note.content = request.form["content"]
 
             db.session.commit()
 
-            flash("Task updated successfully.")
+            flash("Note updated successfully.")
             return redirect(url_for("dashboard"))
 
-        return render_template("edit_task.html", task=task)
+        return render_template("edit_note.html", note=note)
 
 
-    @app.route("/task/delete/<int:task_id>", methods=["POST"])
+    @app.route("/note/delete/<int:note_id>", methods=["POST"])
     @login_required
-    def delete_task(task_id):
-        task = Task.query.get_or_404(task_id)
+    def delete_note(note_id):
+        note = Note.query.get_or_404(note_id)
 
-        if task.user_id != current_user.id:
-            flash("You are not allowed to delete this task.")
+        if note.user_id != current_user.id:
+            flash("You are not allowed to delete this note.")
             return redirect(url_for("dashboard"))
 
-        db.session.delete(task)
+        db.session.delete(note)
         db.session.commit()
 
-        flash("Task deleted successfully.")
+        flash("Note deleted successfully.")
         return redirect(url_for("dashboard"))

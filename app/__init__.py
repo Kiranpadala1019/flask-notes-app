@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask,redirect,url_for
 from flask_login import LoginManager
 from .models import db
 from .routes import register_routes
@@ -29,6 +29,6 @@ def create_app():
     register_routes(app)
     @app.route("/")
     def home():
-        return "Task Manager is running!"
+        return redirect(url_for("login"))
     
     return app

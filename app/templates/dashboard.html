@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - Task Manager</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Task Manager</h1>
+
+    <h2>Welcome, {{ current_user.username }}! 👋</h2>
+
+    <p>
+        <a href="{{ url_for('add_task') }}">
+            <button type="button">+ Add New Task</button>
+        </a>
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>Your Tasks</h2>
+
+    {% if tasks %}
+
+        {% for task in tasks %}
+
+            <div class="task-card">
+
+                <h3>{{ task.title }}</h3>
+
+                <p>{{ task.description }}</p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ task.status }}
+                </p>
+
+                <a href="{{ url_for('edit_task', task_id=task.id) }}">
+                    <button type="button">Edit</button>
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('delete_task', task_id=task.id) }}"
+                      style="display:inline;">
+
+                    <button type="submit"
+                            onclick="return confirm('Delete this task?')">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No tasks yet. Click "Add New Task" to create your first task.</p>
+
+    {% endif %}
+
+    <p>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+
+</div>
+
+</body>
+</html>
